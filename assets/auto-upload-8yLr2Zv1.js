@@ -1,4 +1,4 @@
-import{b as d}from"./index-DnLOF-DV.js";import{r as i}from"./code-block-C_3oxnLY.js";let o=!1,n=0;function c(){const t=document.getElementById("code-container");if(!t)return;t.innerHTML="";const e=o?`
+import{b as d}from"./index-DUm4hPj7.js";import{r as i}from"./code-block-C_3oxnLY.js";let o=!1,n=5e3;function c(){const t=document.getElementById("code-container");if(!t)return;t.innerHTML="";const e=o?`
     closeOnComplete: ${n},`:"";i("#code-container",[{label:"HTML",lang:"markup",code:`
 <sfx-uploader id="uploader"></sfx-uploader>
 
@@ -30,7 +30,7 @@ import{b as d}from"./index-DnLOF-DV.js";import{r as i}from"./code-block-C_3oxnLY
           </label>
           <div class="form-group" id="close-delay-group" style="display: none;">
             <label for="close-delay-input">Close delay (ms)</label>
-            <input type="number" id="close-delay-input" min="0" step="100" value="0" />
+            <input type="number" id="close-delay-input" min="0" step="100" value="5000" />
           </div>
         </div>
         <button class="btn-primary open-btn-spacing" id="open-btn">Open uploader</button>

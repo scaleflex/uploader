@@ -46,7 +46,8 @@ uploader.addEventListener('sfx-all-complete', (e) => {
           <tbody>
             <tr><td><code>sfx-file-added</code></td><td><code>{ file: UploadFile }</code></td><td>A file was added to the queue</td></tr>
             <tr><td><code>sfx-file-removed</code></td><td><code>{ file: UploadFile }</code></td><td>A file was removed from the queue</td></tr>
-            <tr><td><code>sfx-file-rejected</code></td><td><code>{ file: UploadFile, reason: string }</code></td><td>A file was rejected (restrictions)</td></tr>
+            <tr><td><code>sfx-file-rejected</code></td><td><code>{ file: UploadFile, reason: string }</code></td><td>A file was rejected (restrictions, or the asset check)</td></tr>
+            <tr><td><code>sfx-file-checked</code></td><td><code>{ file: UploadFile, check: FileCheck }</code></td><td>The asset check of a file came to a result, or the user approved it (<code>brandCheck</code>)</td></tr>
             <tr><td><code>sfx-upload-started</code></td><td><code>{ files: UploadFile[] }</code></td><td>Upload batch started</td></tr>
             <tr><td><code>sfx-upload-progress</code></td><td><code>{ file, progress, speed }</code></td><td>Upload progress update</td></tr>
             <tr><td><code>sfx-upload-complete</code></td><td><code>{ file, response }</code></td><td>A single file upload completed</td></tr>
@@ -127,7 +128,8 @@ uploader.addEventListener('sfx-all-complete', (e) => {
             <tr><td><code>open</code></td><td><code>boolean</code></td><td>Controlled open state</td></tr>
             <tr><td><code>onFileAdded</code></td><td><code>(file) =&gt; void</code></td><td>File added callback</td></tr>
             <tr><td><code>onFileRemoved</code></td><td><code>(file) =&gt; void</code></td><td>File removed callback</td></tr>
-            <tr><td><code>onFileRejected</code></td><td><code>(file, reason) =&gt; void</code></td><td>File rejected by restrictions</td></tr>
+            <tr><td><code>onFileRejected</code></td><td><code>(file, reason) =&gt; void</code></td><td>File rejected by restrictions, or by the asset check</td></tr>
+            <tr><td><code>onFileChecked</code></td><td><code>(file, check) =&gt; void</code></td><td>The asset check of a file came to a result, or the user approved it</td></tr>
             <tr><td><code>onUploadStarted</code></td><td><code>(files) =&gt; void</code></td><td>Upload batch started</td></tr>
             <tr><td><code>onUploadProgress</code></td><td><code>(file, progress, speed) =&gt; void</code></td><td>Progress callback</td></tr>
             <tr><td><code>onUploadComplete</code></td><td><code>(file, response) =&gt; void</code></td><td>Single file complete callback</td></tr>

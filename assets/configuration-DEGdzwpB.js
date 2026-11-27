@@ -65,6 +65,7 @@ import{h as t,c as e,d as o}from"./doc-utils-XkOyWBCy.js";const a={render(){retu
             <tr><td><code>getUploadParams</code></td><td><code>(file) =&gt; Record&lt;string, string&gt; | undefined</code></td><td><code>undefined</code></td><td>Append arbitrary query parameters (typically Filerobot <code>opt_*</code> flags) to every upload request. Called per file just before its request is sent and merged into the URL of whichever upload path runs (XHR / URL / tus / Companion). Returning a non-empty object also forces the XHR path. Wins on key collision against <code>forceName</code>.</td></tr>
             <tr><td><code>tusConfig</code></td><td><code>TusConfig | boolean</code></td><td><code>undefined</code></td><td>Enable resumable uploads via the tus protocol for large files. Pass <code>true</code> for defaults (10 MB threshold, 5 MB chunks) or a <code>TusConfig</code> object. See <a href="#/examples/resumable-upload">Resumable upload example</a>.</td></tr>
             <tr><td><code>similarityCheck</code></td><td><code>{ enabled: boolean; confidence?: 'low' | 'mid' | 'high' }</code></td><td><code>undefined</code></td><td>Let users check images against visually similar assets in the library before uploading, to avoid duplicates. Hidden unless <code>enabled</code>. <code>confidence</code> maps to the similarity threshold (low 0.60 / mid 0.75 / high 0.85). See <a href="#/examples/similar-check">Similar asset check example</a>.</td></tr>
+            <tr><td><code>brandCheck</code></td><td><code>BrandCheckConfig</code></td><td><code>undefined</code></td><td>Check every local image before it uploads: image quality in the browser, then the brand check API. Files end up rejected, needing attention, or checked. See <a href="#/docs/configuration">Asset check</a> below.</td></tr>
             <tr><td><code>uploadSettings</code></td><td><code>{ defaults?: {…} }</code></td><td><code>undefined</code> (panel always shown)</td><td>The settings panel (gear icon, image resize / video transcode / resumable uploads) is <strong>always available</strong> once files are added — no flag needed. This optional config only seeds the panel's starting values via <code>defaults</code>. See <a href="#/examples/upload-settings">Upload settings example</a>.</td></tr>
           </tbody>
         </table>
@@ -75,7 +76,7 @@ import{h as t,c as e,d as o}from"./doc-utils-XkOyWBCy.js";const a={render(){retu
           <tbody>
             <tr><td><code>clearOnClose</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Whether closing the modal clears all files. Set to <code>false</code> to preserve files across open/close cycles.</td></tr>
             <tr><td><code>clearOnComplete</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Whether the "Done" action clears all files. In modal mode this also closes the uploader. Set to <code>false</code> to keep files after completion.</td></tr>
-            <tr><td><code>closeOnComplete</code></td><td><code>boolean | number</code></td><td><code>false</code></td><td>Automatically close the uploader after all uploads finish. <code>true</code> uses a 1.5 s delay; pass a number for a custom delay in ms. Pairs well with <code>autoProceed</code> for a fully hands-off flow.</td></tr>
+            <tr><td><code>closeOnComplete</code></td><td><code>boolean | number | { delay?: number; onlyWhenMinimized?: boolean }</code></td><td><code>{ delay: 5000, onlyWhenMinimized: true }</code></td><td>Automatically close the uploader after a batch in which <strong>every</strong> file succeeded (any failed, errored, rejected or cancelled file, or one that was already in the library, keeps it open). By default only the minimized floating card closes, after 5 s. <code>true</code> or a number (ms) also closes the full modal. The countdown pauses while the pointer is over the card. <code>false</code> disables it.</td></tr>
             <tr><td><code>minimizeOnUpload</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Show a "Minimize & continue in background" button during uploads. When clicked, the modal collapses to a floating progress pill so the user can keep working.</td></tr>
             <tr><td><code>lastUploadReview</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>Enable the last-upload review feature. <code>true</code> auto-scopes the storage key by <code>container</code> + <code>airboxPuid</code>. Pass a string for an explicit ID when multiple uploaders share the same airbox. See <a href="#/examples/last-upload-review">Last upload review example</a>.</td></tr>
             <tr><td><code>rejectedFileAutoRemoveDelay</code></td><td><code>number | false</code></td><td><code>false</code></td><td>Auto-remove rejected files after this delay in milliseconds. Set to a number (e.g. <code>4000</code>) to enable auto-removal.</td></tr>
@@ -189,11 +190,14 @@ uploader.open();`)}
 };`)}
 
         <h3>Auto-close on complete</h3>
-        <p>Set <code>closeOnComplete: true</code> to automatically close the uploader after all uploads finish. The modal stays visible for 1.5 seconds so the user briefly sees the success state before it closes. Pairs naturally with <code>autoProceed</code> for a fully hands-off upload flow.</p>
+        <p>When every file in a batch uploads successfully, the uploader closes on its own. By default (<code>{ delay: 5000, onlyWhenMinimized: true }</code>) this only applies to the minimized floating card: it closes 5 seconds after the batch finishes, and the full modal stays open so users can review results. A batch with any failed, errored, rejected or cancelled file, or a file that was already in the library, never auto-closes.</p>
+        <p>The countdown pauses while the pointer is over the floating card and restarts when it leaves. Starting a new upload or adding files cancels it. Closing fires <code>sfx-complete-action</code> and then <code>sfx-close</code> once, like a manual close.</p>
         ${e("typescript",`uploader.config = {
   auth: { /* ... */ },
-  autoProceed: true,      // start uploading immediately
-  closeOnComplete: true,  // auto-close after uploads finish
+  minimizeOnUpload: true,
+  closeOnComplete: { delay: 10000 },   // floating card closes 10 s after a clean batch
+  // closeOnComplete: 3000,            // number / true: also closes the full modal
+  // closeOnComplete: false,           // disable
 };`)}
 
         <h3>Minimize to background</h3>
@@ -239,6 +243,66 @@ uploaderB.config = {
   auth: { /* same container + airbox */ },
   lastUploadReview: 'avatars',         // key: "sfx-uploader:last-upload:avatars"
 };`)}
+
+        <h3>Asset check (image quality and brand check)</h3>
+        <p>With <code>brandCheck</code> set, every local image goes through two gates after it is added and <strong>before</strong> it uploads. Nothing is checked without the option.</p>
+        <ol>
+          <li><strong>Gate 1, image quality.</strong> Measured in the browser with <code>@scaleflex/image-quality</code>, no model and no network: is the image sharp, and is it large enough. A failed image is rejected at once and never reaches gate 2.</li>
+          <li><strong>Gate 2, brand check.</strong> Only for an image gate 1 let through. The quick check asks a fast model about the rules of your brand profile and answers in a few seconds. The detailed check is slower, costs more and gives reasons; by default the user starts it from the file's panel.</li>
+        </ol>
+        ${e("typescript",`uploader.config = {
+  auth: { /* ... */ },
+  brandCheck: {
+    // Gate 1. \`quality: false\` turns it off.
+    quality: { minLongEdgePx: 2048, onFail: 'reject' },
+    // Gate 2. Leave it out for gate 1 only.
+    brand: {
+      profile: brandProfile,          // exactly what Assets Hub sends to the brand check API
+      quickRuleIds,                   // the rules labelled quick_check by the profile's rule check
+      ruleCheckVersion,
+      detailed: 'onDemand',           // 'off' | 'onDemand' | 'whenUnsure'
+      headers: () => hubSessionHeaders(),
+    },
+    thresholds: { rejectBelow: 60, passFrom: 83 }, // the defaults, as in Assets Hub
+    onNeedsAttention: 'hold',         // or 'upload'
+    allowOverrideRejected: false,
+  },
+};`)}
+        <p>Each checked file ends up in one of three states:</p>
+        <table class="config-table">
+          <thead><tr><th>State</th><th>When</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Rejected</strong></td><td>Gate 1 failed; the image shows something the brand never shows; or the brand score is below <code>rejectBelow</code></td><td>The file does not upload. It keeps its reason on the tile. With <code>allowOverrideRejected</code>, the user can upload it anyway from its panel.</td></tr>
+            <tr><td><strong>Needs attention</strong></td><td>Gate 1 warned; the score is between the two limits; a brand rule is broken; the check could not decide, or could not run</td><td>With <code>onNeedsAttention: 'hold'</code> (default) the upload waits until the user approves or removes the file. With <code>'upload'</code> it uploads, flagged.</td></tr>
+            <tr><td><strong>Checked</strong></td><td>Both gates passed, or the user approved the file</td><td>The file uploads.</td></tr>
+          </tbody>
+        </table>
+        <p>A bar above the files shows the counts, filters the grid by state, and holds the bulk actions <strong>Approve all</strong> and <strong>Remove rejected</strong>. The <strong>Brand check</strong> tab of a file's panel shows both gates, rule by rule, with <strong>Approve</strong>, <strong>Detailed check</strong> and <strong>Remove</strong>.</p>
+        <table class="config-table">
+          <thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>quality</code></td><td><code>false | { minLongEdgePx?, onFail?, ignore? }</code></td><td>on</td><td>Gate 1. <code>minLongEdgePx</code>: the longer side required. <code>onFail</code>: <code>'reject'</code> (default) or <code>'attention'</code>. <code>ignore</code>: issue codes never raised.</td></tr>
+            <tr><td><code>brand.profile</code></td><td><code>object</code></td><td>required</td><td>The brand profile, passed to the API untouched.</td></tr>
+            <tr><td><code>brand.quickRuleIds</code></td><td><code>string[]</code></td><td><code>[]</code></td><td>Rules the quick check answers. Empty: no quick check, so every image needs attention until a detailed check runs.</td></tr>
+            <tr><td><code>brand.detailed</code></td><td><code>'off' | 'onDemand' | 'whenUnsure'</code></td><td><code>'onDemand'</code></td><td>When the detailed check runs. <code>'whenUnsure'</code> also runs it by itself when the quick check cannot decide.</td></tr>
+            <tr><td><code>brand.baseUrl</code></td><td><code>string</code></td><td><code>https://api-portals.scaleflex.com</code></td><td>Base URL of the brand check API.</td></tr>
+            <tr><td><code>brand.headers</code></td><td><code>object | () =&gt; object | Promise</code></td><td>container and key</td><td>Auth headers of the request. A function is called before every request.</td></tr>
+            <tr><td><code>brand.onError</code></td><td><code>'attention' | 'skip'</code></td><td><code>'attention'</code></td><td>A check that could not run (network, permission, budget). <code>'skip'</code> lets the file through.</td></tr>
+            <tr><td><code>thresholds</code></td><td><code>{ rejectBelow?, passFrom? }</code></td><td><code>60</code>, <code>83</code></td><td>Score limits.</td></tr>
+            <tr><td><code>onNeedsAttention</code></td><td><code>'hold' | 'upload'</code></td><td><code>'hold'</code></td><td>Whether the upload waits for files that need attention.</td></tr>
+            <tr><td><code>allowOverrideRejected</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Lets the user upload a rejected file anyway.</td></tr>
+          </tbody>
+        </table>
+        <p>Good to know:</p>
+        <ul>
+          <li><strong>The brand check API needs an Assets Hub session today.</strong> It accepts a signed-in owner, administrator or manager of the project. Inside Hub, pass the session headers Hub already sends to this API in <code>brand.headers</code>. Without them the uploader sends its container and key, which the API does not accept yet, so every image would need attention with "The brand check could not run".</li>
+          <li><strong>Only local images are checked.</strong> Files from a URL or a cloud connector never reach the browser, and formats the browser cannot decode (TIFF, RAW, HEIC outside Safari, SVG) are left unchecked. Unchecked files upload as before.</li>
+          <li><strong>While files are being checked the Upload button is disabled.</strong> With <code>autoProceed</code>, or after a call to <code>upload()</code> (which then returns <code>false</code>), the upload starts by itself once every file is checked and none needs attention.</li>
+          <li><strong>An API that cannot be reached does not stall the batch.</strong> The quick check gives up after 15 seconds. After three network errors or timeouts in a row the remaining files are marked "The brand check could not run" at once, and the uploader tries the API again 30 seconds later.</li>
+          <li><strong>A detailed check can clear a rejected file.</strong> It rejoins the upload, unless the restrictions have no room for it any more (another file took its place under <code>maxNumberOfFiles</code> or <code>maxTotalFilesSize</code>). It then stays out, counted with the rejected files, and its panel says why and offers <strong>Add to upload</strong> once there is room. In <code>sfx-file-checked</code> such a file has <code>status: 'rejected'</code> with a check that is not rejected.</li>
+          <li><strong>A rejected file dropped again is skipped</strong> as a duplicate. Remove its tile first to check it again.</li>
+          <li><strong>The result travels with the file.</strong> <code>file.check</code> holds the status, the image quality report and the brand result. It is in <code>sfx-file-checked</code>, <code>sfx-upload-complete</code> and every other event that carries the file. Nothing is written to the asset.</li>
+        </ul>
 
         <h3>Similar asset check</h3>
         <p>Enable <strong>similarity checking</strong> to let users compare images they are about to upload against visually similar assets already in the library — a duplicate-prevention step that happens <em>before</em> the upload finishes. The feature is <strong>disabled by default</strong> and is gated behind <code>similarityCheck.enabled</code>; no UI appears unless it is turned on.</p>
