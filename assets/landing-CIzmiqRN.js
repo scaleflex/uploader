@@ -1,4 +1,4 @@
-import{b as f}from"./index-DUm4hPj7.js";const d={render(){return`
+import{b as f}from"./index-NKl1_ecn.js";const d={render(){return`
       <section class="hero">
         <div class="hero-inner">
           <div class="hero-badge">@scaleflex/uploader</div>

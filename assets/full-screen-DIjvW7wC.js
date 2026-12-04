@@ -1,4 +1,4 @@
-import{b as i}from"./index-DUm4hPj7.js";const o={render(){return`
+import{b as i}from"./index-NKl1_ecn.js";const o={render(){return`
       <style>
         /* Hide demo chrome for full-screen test */
         .topbar, #sidebar { display: none !important; }

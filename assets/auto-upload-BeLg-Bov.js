@@ -1,4 +1,4 @@
-import{b as d}from"./index-DUm4hPj7.js";import{r as i}from"./code-block-C_3oxnLY.js";let o=!1,n=5e3;function c(){const t=document.getElementById("code-container");if(!t)return;t.innerHTML="";const e=o?`
+import{b as d}from"./index-NKl1_ecn.js";import{r as i}from"./code-block-C_3oxnLY.js";let o=!1,n=5e3;function c(){const t=document.getElementById("code-container");if(!t)return;t.innerHTML="";const e=o?`
     closeOnComplete: ${n},`:"";i("#code-container",[{label:"HTML",lang:"markup",code:`
 <sfx-uploader id="uploader"></sfx-uploader>
 
