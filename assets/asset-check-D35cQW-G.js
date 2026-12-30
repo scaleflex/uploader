@@ -1,4 +1,4 @@
-import{b as g}from"./index-CTiYA5ht.js";import{r as u}from"./code-block-C_3oxnLY.js";import{i as f}from"./custom-select-mLCaw8r4.js";let i=1200,l="reject",s="hold",c=!1,o="auto";function m(){return{quality:{minLongEdgePx:i||null,onFail:l},...o==="on"?{brand:{}}:o==="off"?{brand:!1}:{},onNeedsAttention:s,allowOverrideRejected:c}}function h(){const t=document.getElementById("code-container");t&&(t.innerHTML="",u("#code-container",[{label:"JavaScript",lang:"javascript",code:`
+import{b as g}from"./index-aB4CWKh6.js";import{r as u}from"./code-block-C_3oxnLY.js";import{i as f}from"./custom-select-mLCaw8r4.js";let i=1200,l="reject",s="hold",c=!1,o="auto";function m(){return{quality:{minLongEdgePx:i||null,onFail:l},...o==="on"?{brand:{}}:o==="off"?{brand:!1}:{},onNeedsAttention:s,allowOverrideRejected:c}}function h(){const t=document.getElementById("code-container");t&&(t.innerHTML="",u("#code-container",[{label:"JavaScript",lang:"javascript",code:`
 uploader.config = {
   auth: { /* ... */ },
   brandCheck: {
